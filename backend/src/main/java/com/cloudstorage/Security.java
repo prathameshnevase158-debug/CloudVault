@@ -12,6 +12,7 @@ import jakarta.servlet.http.*;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.*;
+import org.springframework.core.Ordered;
 import org.springframework.security.authentication.*;
 import org.springframework.security.config.annotation.web.builders.*;
 import org.springframework.security.config.annotation.web.configuration.*;
@@ -26,11 +27,13 @@ import org.springframework.security.web.authentication.*;
 import org.springframework.stereotype.*;
 import org.springframework.web.cors.*;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.filter.CorsFilter;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import javax.crypto.SecretKey;
+
 
 // ================= JWT SERVICE =================
 
@@ -77,6 +80,7 @@ class JwtService {
     }
 }
 
+
 // ================= JWT FILTER =================
 
 @Component
@@ -97,9 +101,10 @@ class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
-protected boolean shouldNotFilter(HttpServletRequest request) {
-    return "OPTIONS".equalsIgnoreCase(request.getMethod());
-}
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return "OPTIONS".equalsIgnoreCase(request.getMethod());
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest r,
@@ -133,6 +138,7 @@ protected boolean shouldNotFilter(HttpServletRequest request) {
                 }
 
             } catch (JwtException | IllegalArgumentException ignored) {
+                // Invalid token will not authenticate the request.
             }
         }
 
@@ -152,6 +158,7 @@ protected boolean shouldNotFilter(HttpServletRequest request) {
         }
     }
 }
+
 
 // ================= GOOGLE OAUTH HANDLER =================
 
@@ -203,6 +210,7 @@ class GoogleSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
     }
 }
 
+
 // ================= SECURITY CONFIG =================
 
 @Configuration
@@ -213,22 +221,20 @@ class SecurityConfig {
     final RateLimitFilter limit;
     final GoogleSuccessHandler google;
     final String googleClientId;
-    final CorsConfigurationSource corsSource;
 
     SecurityConfig(
             JwtFilter j,
             RateLimitFilter l,
             GoogleSuccessHandler g,
-            CorsConfigurationSource corsSource,
             @Value("${spring.security.oauth2.client.registration.google.client-id:}")
             String clientId
     ) {
         jwt = j;
         limit = l;
         google = g;
-        this.corsSource = corsSource;
         googleClientId = clientId;
     }
+
 
     // Disable duplicate servlet registration of RateLimitFilter
 
@@ -243,6 +249,7 @@ class SecurityConfig {
         return registration;
     }
 
+
     // Disable duplicate servlet registration of JwtFilter
 
     @Bean
@@ -256,6 +263,24 @@ class SecurityConfig {
         return registration;
     }
 
+
+    // ================= CORS FILTER =================
+
+    @Bean
+    FilterRegistrationBean<CorsFilter> corsFilterRegistration(
+            CorsConfigurationSource source
+    ) {
+        CorsFilter filter = new CorsFilter(source);
+
+        FilterRegistrationBean<CorsFilter> registration =
+                new FilterRegistrationBean<>(filter);
+
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+
+        return registration;
+    }
+
+
     // ================= SECURITY FILTER CHAIN =================
 
     @Bean
@@ -263,10 +288,6 @@ class SecurityConfig {
 
         h
                 .csrf(c -> c.disable())
-
-                .cors(cors ->
-                        cors.configurationSource(corsSource)
-                )
 
                 .sessionManagement(s ->
                         s.sessionCreationPolicy(
@@ -279,6 +300,7 @@ class SecurityConfig {
                                 org.springframework.http.HttpMethod.OPTIONS,
                                 "/**"
                         ).permitAll()
+
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/auth/**",
@@ -290,6 +312,7 @@ class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
+
                         .anyRequest().authenticated()
                 );
 
@@ -308,6 +331,7 @@ class SecurityConfig {
                 )
                 .build();
     }
+
 
     // ================= CORS CONFIGURATION =================
 
@@ -351,6 +375,7 @@ class SecurityConfig {
         return source;
     }
 
+
     // ================= SWAGGER JWT AUTHENTICATION =================
 
     @Bean
@@ -374,6 +399,7 @@ class SecurityConfig {
                                 .addList("bearerAuth")
                 );
     }
+
 
     // ================= PASSWORD ENCODER =================
 
