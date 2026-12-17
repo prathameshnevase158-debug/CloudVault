@@ -16,3 +16,4 @@ spring:
 app:
   jwt-secret: ${APP_JWT_SECRET}
   jwt-expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
