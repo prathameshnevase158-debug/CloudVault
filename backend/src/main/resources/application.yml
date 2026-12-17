@@ -1,27 +1,18 @@
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 
-server:
-  port: 8081
+WORKDIR /app
 
-spring:
-  datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/cloud_storage}
-    username: ${DATABASE_USERNAME:postgres}
-    password: ${DATABASE_PASSWORD:postgres}
+COPY pom.xml .
+COPY src ./src
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    open-in-view: false
+RUN mvn clean package -DskipTests
 
-app:
-  jwt-secret: ${JWT_SECRET}
-  jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
-  aws-region: ${AWS_REGION:ap-south-1}
-  s3-bucket: ${S3_BUCKET:}
-  frontend-url: ${FRONTEND_URL:http://localhost:5173}
-  default-quota-bytes: ${DEFAULT_QUOTA_BYTES:5368709120}
+FROM eclipse-temurin:17-jre
 
-logging:
-  level:
-    org.springframework.web.cors: TRACE
-    org.springframework.security: DEBUG
+WORKDIR /app
+
+COPY --from=build /app/target/cloud-storage-api-1.0.0.jar app.jar
+
+EXPOSE 8081
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
