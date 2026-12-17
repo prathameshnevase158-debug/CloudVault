@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+target/
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+backend/.mvn/wrapper/apache-maven-*/backend/.mvn/wrapper/apache-maven-*/
+backend/.mvn/wrapper/apache-maven-*

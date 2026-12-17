@@ -1,0 +1,27 @@
+
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/cloud_storage}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  jwt-secret: ${JWT_SECRET}
+  jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  aws-region: ${AWS_REGION:ap-south-1}
+  s3-bucket: ${S3_BUCKET:}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  default-quota-bytes: ${DEFAULT_QUOTA_BYTES:5368709120}
+
+logging:
+  level:
+    org.springframework.web.cors: TRACE
+    org.springframework.security: DEBUG
