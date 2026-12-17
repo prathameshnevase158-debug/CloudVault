@@ -270,24 +270,24 @@ class SecurityConfig {
                         )
                 )
 
-.authorizeHttpRequests(a -> a
-        .requestMatchers(
-                org.springframework.http.HttpMethod.OPTIONS,
-                "/**"
-        ).permitAll()
-        .requestMatchers(
-                "/api/auth/**",
-                "/api/public/**",
-                "/oauth2/**",
-                "/login/**",
-                "/error",
-                "/swagger-ui/**",
-                "/swagger-ui.html",
-                "/v3/api-docs/**"
-        ).permitAll()
-        .anyRequest().authenticated()
-);
-
+                .authorizeHttpRequests(a -> a
+                        .requestMatchers(
+                                org.springframework.http.HttpMethod.OPTIONS,
+                                "/**"
+                        ).permitAll()
+                        .requestMatchers(
+                                "/api/auth/**",
+                                "/auth/**",
+                                "/api/public/**",
+                                "/oauth2/**",
+                                "/login/**",
+                                "/error",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                );
 
         if (!googleClientId.isBlank()) {
             h.oauth2Login(o -> o.successHandler(google));
@@ -307,45 +307,45 @@ class SecurityConfig {
 
     // ================= CORS CONFIGURATION =================
 
-    
-@Bean
-CorsConfigurationSource corsConfigurationSource() {
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
 
-    CorsConfiguration c = new CorsConfiguration();
+        CorsConfiguration c = new CorsConfiguration();
 
-    c.setAllowedOriginPatterns(List.of(
-            "http://localhost:*",
-            "http://127.0.0.1:*"
-    ));
+        c.setAllowedOrigins(List.of(
+                "https://cloud-vault-eosin-seven.vercel.app",
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+        ));
 
-    c.setAllowedMethods(List.of(
-            "GET",
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE",
-            "OPTIONS"
-    ));
+        c.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+        ));
 
-    c.setAllowedHeaders(List.of("*"));
+        c.setAllowedHeaders(List.of("*"));
 
-    c.setExposedHeaders(List.of(
-            "Authorization",
-            "Content-Disposition",
-            "Content-Type"
-    ));
+        c.setExposedHeaders(List.of(
+                "Authorization",
+                "Content-Disposition",
+                "Content-Type"
+        ));
 
-    c.setAllowCredentials(true);
-    c.setMaxAge(3600L);
+        c.setAllowCredentials(true);
+        c.setMaxAge(3600L);
 
-    UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
 
-    source.registerCorsConfiguration("/**", c);
+        source.registerCorsConfiguration("/**", c);
 
-    return source;
-}
-
+        return source;
+    }
 
     // ================= SWAGGER JWT AUTHENTICATION =================
 
