@@ -2,7 +2,7 @@
 package com.cloudstorage;
 
 import com.cloudstorage.config.RateLimitFilter;
-
+import org.springframework.beans.factory.annotation.Qualifier;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 
@@ -267,18 +267,19 @@ class SecurityConfig {
     // ================= CORS FILTER =================
 
     @Bean
-    FilterRegistrationBean<CorsFilter> corsFilterRegistration(
-            CorsConfigurationSource source
-    ) {
-        CorsFilter filter = new CorsFilter(source);
+FilterRegistrationBean<CorsFilter> corsFilterRegistration(
+        @Qualifier("corsConfigurationSource")
+        CorsConfigurationSource source
+) {
+    CorsFilter filter = new CorsFilter(source);
 
-        FilterRegistrationBean<CorsFilter> registration =
-                new FilterRegistrationBean<>(filter);
+    FilterRegistrationBean<CorsFilter> registration =
+            new FilterRegistrationBean<>(filter);
 
-        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+    registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
 
-        return registration;
-    }
+    return registration;
+}
 
 
     // ================= SECURITY FILTER CHAIN =================
