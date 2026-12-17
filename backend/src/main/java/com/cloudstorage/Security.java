@@ -341,13 +341,13 @@ FilterRegistrationBean<CorsFilter> corsFilterRegistration(
 
         CorsConfiguration c = new CorsConfiguration();
 
-        c.setAllowedOrigins(List.of(
-                "https://cloud-vault-eosin-seven.vercel.app",
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://127.0.0.1:5173"
-        ));
-
+      c.setAllowedOrigins(List.of(
+        "https://cloud-vault-eosin-seven.vercel.app",
+        "https://cloud-vault-gq9tj7m4z-prathameshnevase158-debugs-projects.vercel.app",
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+));
         c.setAllowedMethods(List.of(
                 "GET",
                 "POST",
